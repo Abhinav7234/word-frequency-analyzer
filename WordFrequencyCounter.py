@@ -1,0 +1,74 @@
+import sys
+from collections import Counter
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from nltk.tokenize import word_tokenize
+from bs4 import BeautifulSoup
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+def ensure_nltk():
+    resources = {
+        "stopwords": "corpora/stopwords",
+        "punkt_tab": "tokenizers/punkt_tab",
+        "wordnet": "corpora/wordnet",
+    }
+    for pkg, path in resources.items():
+        try:
+            nltk.data.find(path)
+        except LookupError:
+            nltk.download(pkg, quiet=True)
+
+
+ensure_nltk()
+STOP_WORDS = set(stopwords.words("english"))
+lemmatizer = WordNetLemmatizer()
+
+
+def top_words(text, n=10):
+    tokens = word_tokenize(text.lower())
+    tokens = [t for t in tokens if t.isalpha() and t not in STOP_WORDS]
+    lemmas = [lemmatizer.lemmatize(t) for t in tokens]
+    return Counter(lemmas).most_common(n)
+
+
+def plot(df):
+    plt.figure(figsize=(8, 4))
+    plt.barh(df["Word"], df["Frequency"], color="steelblue")
+    plt.gca().invert_yaxis()
+    plt.xlabel("Frequency")
+    plt.title("Top Word Frequencies (Lemmatized)")
+    plt.tight_layout()
+    plt.show()
+
+
+def load_text(path):
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+
+    if path.endswith(".html"):
+        soup = BeautifulSoup(raw, "html.parser")
+        # remove scripts, styles, menus, footers
+        for tag in soup(["script", "style", "nav", "header", "footer"]):
+            tag.decompose()
+        paragraphs = soup.find_all("p")
+        return " ".join(p.get_text() for p in paragraphs)
+
+    return raw
+
+if __name__ == "__main__":
+    print("script started")
+    if len(sys.argv) > 1:
+        path = sys.argv[1]
+    else:
+        path = input("Path to text file: ").strip().strip("'\"").replace("\\", "")
+
+    text = load_text(path)
+
+    df = pd.DataFrame(top_words(text), columns=["Word", "Frequency"])
+    print(df)
+    plot(df)
+
+
