@@ -6,7 +6,7 @@ A command-line NLP tool that extracts the most frequent keywords from a text or 
 - Extracts article text from .html pages (removes menus, scripts, footers) or reads .txt files
 - Tokenizes, removes stopwords, and lemmatizes with NLTK
 - Shows the top 10 words as a table and a bar chart
-
+- Vader Sentiment Analysis
 ## Install
 pip install -r requirements.txt
 
@@ -20,5 +20,4 @@ python WordFrequencyCounter.py path/to/article.html
 Python, NLTK, pandas, matplotlib, BeautifulSoup
 
 ## Planned
-- VADER sentiment analysis
 - TF-IDF comparison across multiple articles
