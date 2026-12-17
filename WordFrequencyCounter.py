@@ -56,7 +56,6 @@ def load_text(path):
     if not os.path.isfile(path):
         sys.exit(f"Error: '{path}' is not a file. Check the path and try again.")
 
-def load_text(path):
     with open(path, encoding="utf-8") as f:
         raw = f.read()
 
