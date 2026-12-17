@@ -20,5 +20,10 @@ python WordFrequencyCounter.py path/to/article.html
 ## Tech
 Python, NLTK, pandas, matplotlib, BeautifulSoup
 
+## Limitations
+- VADER is designed for short, informal text (reviews, tweets), so scores on long essays tend toward the extremes and are less reliable.
+- HTML extraction keeps only `<p>` tags, so text in other elements (lists, headings, captions) is missed.
+- Word counts are unigram only, so phrases like "space marine" are counted as separate words.
+
 ## Planned
 - TF-IDF comparison across multiple articles
