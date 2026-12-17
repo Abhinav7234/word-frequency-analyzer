@@ -1,6 +1,8 @@
 import sys
+import os
 from collections import Counter
 import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
@@ -14,6 +16,7 @@ def ensure_nltk():
         "stopwords": "corpora/stopwords",
         "punkt_tab": "tokenizers/punkt_tab",
         "wordnet": "corpora/wordnet",
+        "vader_lexicon": "sentiment/vader_lexicon.zip",
     }
     for pkg, path in resources.items():
         try:
@@ -33,6 +36,12 @@ def top_words(text, n=10):
     lemmas = [lemmatizer.lemmatize(t) for t in tokens]
     return Counter(lemmas).most_common(n)
 
+def sentiment(text):
+    scores = SentimentIntensityAnalyzer().polarity_scores(text)
+    c = scores["compound"]
+    label = "positive" if c >= 0.05 else "negative" if c <= -0.05 else "neutral"
+    return label, scores
+
 
 def plot(df):
     plt.figure(figsize=(8, 4))
@@ -43,6 +52,9 @@ def plot(df):
     plt.tight_layout()
     plt.show()
 
+def load_text(path):
+    if not os.path.isfile(path):
+        sys.exit(f"Error: '{path}' is not a file. Check the path and try again.")
 
 def load_text(path):
     with open(path, encoding="utf-8") as f:
@@ -59,16 +71,19 @@ def load_text(path):
     return raw
 
 if __name__ == "__main__":
-    print("script started")
     if len(sys.argv) > 1:
         path = sys.argv[1]
     else:
-        path = input("Path to text file: ").strip().strip("'\"").replace("\\", "")
+        path = input("Path to text file: ").strip().strip("'\"").replace("\\","" )
 
     text = load_text(path)
 
     df = pd.DataFrame(top_words(text), columns=["Word", "Frequency"])
     print(df)
+
+    label, scores = sentiment(text)
+    print(f"\nOverall sentiment: {label} (compound score: {scores['compound']})")
+
     plot(df)
 
 
