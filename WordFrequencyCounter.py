@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 def ensure_nltk():
     resources = {
         "stopwords": "corpora/stopwords",
-        "punkt_tab": "tokenizers/punkt_tab",
+        "punk_tab": "tokenizers/punkt_tab",
         "wordnet": "corpora/wordnet",
         "vader_lexicon": "sentiment/vader_lexicon.zip",
     }
@@ -55,21 +55,22 @@ def plot(df):
 def load_text(path):
     if not os.path.isfile(path):
         sys.exit(f"Error: '{path}' is not a file. Check the path and try again.")
-
     with open(path, encoding="utf-8") as f:
         raw = f.read()
 
-    if path.endswith(".html"):
-        soup = BeautifulSoup(raw, "html.parser")
-        # remove scripts, styles, menus, footers
-        for tag in soup(["script", "style", "nav", "header", "footer"]):
-            tag.decompose()
-        paragraphs = soup.find_all("p")
-        return " ".join(p.get_text() for p in paragraphs)
+        if path.lower().endswith((".html", ".htm")) or "<html" in raw[:2000].lower():
+            soup = BeautifulSoup(raw, "html.parser")
+            # remove scripts, styles, menus, footers
+            for tag in soup(["script", "style", "nav", "header", "footer"]):
+                tag.decompose()
+            paragraphs = soup.find_all("p")
+            return " ".join(p.get_text() for p in paragraphs)
+        raw = f.read()
+        return raw
 
-    return raw
 
-if __name__ == "__main__":
+
+def main():
     if len(sys.argv) > 1:
         path = sys.argv[1]
     else:
@@ -84,5 +85,6 @@ if __name__ == "__main__":
     print(f"\nOverall sentiment: {label} (compound score: {scores['compound']})")
 
     plot(df)
-
+if __name__ == "__main__":
+    main()
 
