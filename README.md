@@ -28,6 +28,7 @@ Python, NLTK, pandas, matplotlib, BeautifulSoup
 - **Input handling:** a clear error message for invalid paths, and pasted macOS paths (with quotes or backslashes) are cleaned automatically.
 - **Code structure:** logic split into small functions (`load_text`, `top_words`, `sentiment`, `plot`) with a `main()` entry point.
 - **Packaging:** added `requirements.txt` and `.gitignore` so the project installs and runs in one step.
+- **Lemmatizer artifact fix:** the word "us" (as in the United States) was being reduced to "u" by the lemmatizer and counted as a keyword. It's now excluded as a stopword, and single-letter results are filtered out after lemmatizing.
 
 ## Limitations and Future Improvements
 
