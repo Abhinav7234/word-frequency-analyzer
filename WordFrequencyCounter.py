@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 def ensure_nltk():
     resources = {
         "stopwords": "corpora/stopwords",
-        "punk_tab": "tokenizers/punkt_tab",
+        "punkt_tab": "tokenizers/punkt_tab",
         "wordnet": "corpora/wordnet",
         "vader_lexicon": "sentiment/vader_lexicon.zip",
     }
@@ -27,14 +27,20 @@ def ensure_nltk():
 
 ensure_nltk()
 STOP_WORDS = set(stopwords.words("english"))
+STOP_WORDS.update({"us"})
 lemmatizer = WordNetLemmatizer()
 
 
 def top_words(text, n=10):
     tokens = word_tokenize(text.lower())
-    tokens = [t for t in tokens if t.isalpha() and t not in STOP_WORDS]
+    tokens = [
+        t for t in tokens
+        if t.isalpha() and len(t) > 1 and t not in STOP_WORDS
+    ]
     lemmas = [lemmatizer.lemmatize(t) for t in tokens]
+    lemmas = [w for w in lemmas if len(w) > 1]
     return Counter(lemmas).most_common(n)
+
 
 def sentiment(text):
     scores = SentimentIntensityAnalyzer().polarity_scores(text)
